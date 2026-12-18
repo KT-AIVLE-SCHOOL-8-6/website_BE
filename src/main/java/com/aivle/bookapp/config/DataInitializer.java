@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
+import org.springframework.beans.factory.annotation.Value;
 /**
  * 개발용 샘플 데이터. H2 메모리 DB라 서버를 켤 때마다 새로 넣는다.
  * - 회원 1명: id = 1 (LoginMember 임시 회원)
@@ -22,7 +23,8 @@ public class DataInitializer implements CommandLineRunner {
     private final BookRepository bookRepository;
 
     // static/covers/ 폴더는 Spring Boot가 http://localhost:8080/covers/ 로 공개한다
-    private static final String COVER_BASE_URL = "http://localhost:8080/covers/";
+    @Value("${app.backend-url}")
+    private String backendUrl;
 
     @Override
     public void run(String... args) {
@@ -84,7 +86,7 @@ public class DataInitializer implements CommandLineRunner {
         book.setGenre(genre);
         book.setContent(content);
         // 프론트(5173)는 coverImageUrl을 <img src>에 그대로 쓰므로 백엔드 전체 주소로 넣는다
-        book.setCoverImageUrl(COVER_BASE_URL + cover);
+        book.setCoverImageUrl(backendUrl + "/covers/" + cover);
         return book;
     }
 }
