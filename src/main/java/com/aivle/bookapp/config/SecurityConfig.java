@@ -11,6 +11,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.beans.factory.annotation.Value;
 
 /**
  * 구글 로그인(Spring Security OAuth2 기본 흐름, 세션 방식) 설정.
@@ -22,12 +23,15 @@ import org.springframework.security.web.servlet.util.matcher.PathPatternRequestM
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    private static final String FRONT_URL = "http://localhost:5173";
+
 
     private final CustomOAuth2UserService customOAuth2UserService;
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            @Value("${app.frontend-url}") String frontendUrl
+    ) throws Exception {
         http
                 // WebConfig의 corsConfigurationSource Bean(5173, credentials 허용)을 사용
                 // → 로그아웃·401 같은 Security 응답에도 CORS 헤더가 붙음
@@ -64,7 +68,7 @@ public class SecurityConfig {
 
                 .oauth2Login(oauth -> oauth
                         .userInfoEndpoint(userInfo -> userInfo.userService(customOAuth2UserService))
-                        .defaultSuccessUrl(FRONT_URL, true))
+                        .defaultSuccessUrl(frontendUrl, true))
 
                 .logout(logout -> logout
                         .logoutUrl("/logout")
