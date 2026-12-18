@@ -1,0 +1,23 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      java: corretto17
+      nodejs: 22
+
+  build:
+    commands:
+      - cd "$CODEBUILD_SRC_DIR_SourceFE"
+      - npm ci
+      - npm run build
+      - cd "$CODEBUILD_SRC_DIR"
+      - chmod +x gradlew
+      - ./gradlew test bootJar
+      - mkdir -p dist/frontend dist/backend
+      - cp -r "$CODEBUILD_SRC_DIR_SourceFE/dist/." dist/frontend/
+      - cp build/libs/*.jar dist/backend/
+
+artifacts:
+  base-directory: dist
+  files: ['**/*']
