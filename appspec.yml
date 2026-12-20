@@ -1,0 +1,28 @@
+# CodeDeploy 스펙 버전과 대상 OS
+version: 0.0
+os: linux
+
+files:
+  - source: frontend/
+    destination: /var/www/frontend
+  - source: backend/
+    destination: /opt/app
+  - source: nginx/app.conf
+    destination: /etc/nginx/conf.d/app.conf
+
+hooks:
+  # 디렉토리 생성 및 기존 정적 파일 정리
+  BeforeInstall:
+    - location: scripts/before_install.sh
+      timeout: 300
+      runas: root
+  # 기존에 떠 있던 앱 프로세스 종료
+  ApplicationStop:
+    - location: scripts/application_stop.sh
+      timeout: 300
+      runas: root
+  # 새 파일 기준으로 앱을 시작
+  ApplicationStart:
+    - location: scripts/application_start.sh
+      timeout: 300
+      runas: root
