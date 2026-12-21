@@ -37,7 +37,7 @@ DB_PASSWORD=$(get_parameter DB_PASSWORD)
 # Google OAuth 접속 정보
 GOOGLE_CLIENT_ID=$(get_parameter GOOGLE_CLIENT_ID)
 GOOGLE_CLIENT_SECRET=$(get_parameter GOOGLE_CLIENT_SECRET)
-GOOGLE_REDIRECT_URI=$(get_parameter GOOGLE_REDIRECT_URI).\gradlew.bat bootRun
+GOOGLE_REDIRECT_URI=$(get_parameter GOOGLE_REDIRECT_URI)
 
 # FE, BE 서비스 주소
 FRONTEND_URL=$(get_parameter FRONTEND_URL)
