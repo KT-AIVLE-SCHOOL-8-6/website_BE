@@ -1,3 +1,4 @@
+
 version: 0.2
 
 phases:
@@ -11,12 +12,20 @@ phases:
       - cd "$CODEBUILD_SRC_DIR_SourceFE"
       - npm ci
       - npm run build
+
       - cd "$CODEBUILD_SRC_DIR"
       - chmod +x gradlew
-      - ./gradlew test bootJar
-      - mkdir -p dist/frontend dist/backend
+      - ./gradlew clean test bootJar
+
+      - rm -rf dist
+      - mkdir -p dist/frontend dist/backend dist/scripts
+
       - cp -r "$CODEBUILD_SRC_DIR_SourceFE/dist/." dist/frontend/
-      - cp build/libs/*.jar dist/backend/
+      - cp build/libs/bookapp-0.0.1-SNAPSHOT.jar dist/backend/app.jar
+
+      - cp appspec.yml dist/
+      - cp -r scripts/. dist/scripts/
+      - chmod +x dist/scripts/*.sh
 
 artifacts:
   base-directory: dist
