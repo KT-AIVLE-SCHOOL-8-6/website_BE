@@ -611,3 +611,9 @@ const updatedBook = await updateBook(id, patch);   // PATCH /api/books/{id}
 ---
 
 [5차 백엔드 기획 노션](https://app.notion.com/p/5-BackEnd-11-42c6b1d95ada80fdb12cf3049ed64fdc)
+
+---
+
+## CI/CD Test
+
+- 2026-12-21: 기존 파이프라인 동작 확인
