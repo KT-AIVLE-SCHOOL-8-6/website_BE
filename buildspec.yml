@@ -1,4 +1,3 @@
-
 version: 0.2
 
 phases:
@@ -28,5 +27,13 @@ phases:
       - chmod +x dist/scripts/*.sh
 
 artifacts:
-  base-directory: dist
-  files: ['**/*']
+  secondary-artifacts:
+    BuildArtifact:
+      base-directory: dist
+      files:
+        - '**/*'
+
+    FrontendArtifact:
+      base-directory: dist/frontend
+      files:
+        - '**/*'
