@@ -1,0 +1,298 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookApp Status</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 24px;
+            display: grid;
+            place-items: center;
+            background: #f1f5f9;
+            font-family: system-ui, sans-serif;
+            color: #1e293b;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 640px;
+            background: white;
+            padding: 32px;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px #0f172a0d;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 28px;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 14px;
+            margin-top: 6px;
+        }
+
+        .banner {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 24px;
+            border-radius: 16px;
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .banner.up {
+            background: #ecfdf3;
+            color: #15803d;
+        }
+
+        .banner.down {
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        .symbol {
+            font-size: 36px;
+            font-weight: bold;
+        }
+
+        .banner h2 {
+            margin: 0;
+            font-size: 21px;
+        }
+
+        .banner p {
+            margin: 6px 0 0;
+            font-size: 13px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin: 24px 0;
+        }
+
+        .card {
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+        }
+
+        .label {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .value {
+            margin-top: 10px;
+            font-size: 24px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .mono {
+            font-family: monospace;
+        }
+
+        footer {
+            border-top: 1px solid #e2e8f0;
+            padding-top: 20px;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .footer-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        button {
+            padding: 9px 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: white;
+            color: #475569;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #f1f5f9;
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: wait;
+        }
+
+        @media (max-width: 480px) {
+            .container { padding: 20px; }
+            .card { padding: 14px; }
+            .value { font-size: 18px; }
+            header { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="container">
+
+    <header>
+        <div>
+            <h1>BookApp Status</h1>
+            <div class="subtitle">책임 · Backend Monitoring</div>
+        </div>
+        <button id="refresh">↻ Refresh</button>
+    </header>
+
+    <section class="banner" id="banner" aria-live="polite">
+        <span class="symbol" id="symbol">…</span>
+        <div>
+            <h2 id="status">Checking...</h2>
+            <p id="message">서버 상태를 확인하고 있습니다.</p>
+        </div>
+    </section>
+
+    <section class="grid">
+
+        <div class="card">
+            <div class="label">RELEASE VERSION</div>
+            <div class="value" id="version">—</div>
+        </div>
+
+        <div class="card">
+            <div class="label">BUILD NUMBER</div>
+            <div class="value" id="build">—</div>
+        </div>
+
+        <div class="card">
+            <div class="label">ENVIRONMENT</div>
+            <div class="value" id="environment">—</div>
+        </div>
+
+        <div class="card">
+            <div class="label">GIT COMMIT</div>
+            <div class="value mono" id="commit">—</div>
+        </div>
+
+    </section>
+
+    <footer>
+        <div class="footer-row">
+            <span>Last checked</span>
+            <strong id="timestamp">—</strong>
+        </div>
+
+        <div>
+            이 페이지는 백엔드 Health Check 응답을 기준으로 표시됩니다.
+        </div>
+    </footer>
+
+</main>
+
+<script>
+    const $ = id => document.getElementById(id);
+
+    async function checkHealth() {
+
+        if ($("refresh").disabled) return;
+
+        $("refresh").disabled = true;
+
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 5000);
+
+        try {
+            const response = await fetch("/api/health", {
+                cache: "no-store",
+                signal: controller.signal
+            });
+
+            if (!response.ok) {
+                throw new Error("HTTP " + response.status);
+            }
+
+            const data = await response.json();
+
+            if (data.status !== "UP") {
+                throw new Error("Unexpected health status");
+            }
+
+            $("banner").className = "banner up";
+            $("symbol").textContent = "✓";
+            $("status").textContent = "Backend is healthy";
+            $("message").textContent = "Health Check · HTTP 200 OK";
+
+            $("version").textContent =
+                data.version ? "v" + data.version : "Unknown";
+
+            $("build").textContent =
+                data.buildNumber === "local"
+                    ? "Local"
+                    : /^\d+$/.test(String(data.buildNumber))
+                        ? "#" + data.buildNumber
+                        : "Unknown";
+
+            $("environment").textContent =
+                data.environment === "prod"
+                    ? "Production"
+                    : data.environment === "local"
+                        ? "Local"
+                        : data.environment || "Unknown";
+
+            $("commit").textContent =
+                data.commit?.substring(0, 8) || "Unknown";
+
+        } catch (error) {
+
+            $("banner").className = "banner down";
+            $("symbol").textContent = "!";
+            $("status").textContent = "Health Check failed";
+            $("message").textContent = "백엔드의 정상 응답을 확인하지 못했습니다.";
+
+            ["version", "build", "environment", "commit"]
+                .forEach(id => $(id).textContent = "—");
+
+        } finally {
+            clearTimeout(timeout);
+
+            $("timestamp").textContent =
+                new Date().toLocaleString("ko-KR", {
+                    timeZone: "Asia/Seoul"
+                }) + " KST";
+
+            $("refresh").disabled = false;
+        }
+    }
+
+    $("refresh").addEventListener("click", checkHealth);
+
+    checkHealth();
+
+    // 30초마다 자동 상태 갱신
+    setInterval(checkHealth, 30000);
+</script>
+
+</body>
+</html>
