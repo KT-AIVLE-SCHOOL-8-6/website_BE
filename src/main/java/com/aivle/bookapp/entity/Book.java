@@ -40,7 +40,7 @@ public class Book {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String content;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(columnDefinition = "LONGTEXT")
     private String coverImageUrl;
 
     @CreationTimestamp
