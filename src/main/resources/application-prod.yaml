@@ -13,3 +13,15 @@ spring:
     hibernate:
       ddl-auto: update
     show-sql: false
+
+  session:
+    # 세션을 Redis에 저장하도록
+    store-type: redis
+    redis:
+      # 저장될 세션 키 접두사
+      namespace: team8:session
+  data:
+    redis:
+      # EC2에서는 localhost가 무시되고 Parameter Store에서 가져온 Redis 주소가 들어감
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
