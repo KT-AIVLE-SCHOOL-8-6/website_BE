@@ -15,8 +15,7 @@ for ((i=1; i<=20; i++)); do
 
         if grep -Eq '"status"[[:space:]]*:[[:space:]]*"UP"' <<< "$RESPONSE"; then
             echo "Health Check 성공"
-            echo "DR-05: Intentional deployment failure" >&2
-            exit 1
+            exit 0
         fi
     fi
 
