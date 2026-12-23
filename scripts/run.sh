@@ -43,10 +43,15 @@ GOOGLE_REDIRECT_URI=$(get_parameter GOOGLE_REDIRECT_URI)
 FRONTEND_URL=$(get_parameter FRONTEND_URL)
 BACKEND_URL=$(get_parameter BACKEND_URL)
 
+# ElastiCache(Redis) 접속 정보
+REDIS_HOST=$(get_parameter REDIS_HOST)
+REDIS_PORT=$(get_parameter REDIS_PORT)
+
 # Spring Boot 환경변수 등록
 export DB_URL DB_USERNAME DB_PASSWORD
 export GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET GOOGLE_REDIRECT_URI
 export FRONTEND_URL BACKEND_URL
+export REDIS_HOST REDIS_PORT
 
 # AWS 운영 프로필 활성화
 export SPRING_PROFILES_ACTIVE=prod
